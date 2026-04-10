@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manifest Explorer — Blockchain Explorer</title>
+
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap" rel="stylesheet">
+
+<!-- Lucide Icons -->
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<!-- CSS -->
+<link rel="stylesheet" href="css/variables.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+
+<!-- ============================================================
+     TOP NAVIGATION
+     ============================================================ -->
+<header class="topbar">
+  <div class="container topbar-inner">
+    <a href="#" class="logo">
+      <svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="32" height="32" rx="8" fill="currentColor" fill-opacity="0.1"/>
+        <path d="M6 24V8l5 8 5-8 5 8 5-8v16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--color-accent)"/>
+        <path d="M6 24h20" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color: var(--color-accent); opacity: 0.4"/>
+      </svg>
+      <span>Manifest <span style="color: var(--color-accent)">Explorer</span></span>
+    </a>
+
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#" data-page="dashboard" class="active"><i data-lucide="layout-dashboard" style="width:14px;height:14px"></i> Dashboard</a></li>
+      <li><a href="#" data-page="blocks"><i data-lucide="box" style="width:14px;height:14px"></i> Blocks</a></li>
+      <li><a href="#" data-page="transactions"><i data-lucide="arrow-left-right" style="width:14px;height:14px"></i> Transactions</a></li>
+      <li><a href="#" data-page="validators"><i data-lucide="shield-check" style="width:14px;height:14px"></i> Validators</a></li>
+      <li><a href="#" data-page="tokens"><i data-lucide="coins" style="width:14px;height:14px"></i> Tokens</a></li>
+      <li><a href="#" data-page="governance"><i data-lucide="vote" style="width:14px;height:14px"></i> Governance</a></li>
+      <li><a href="#" data-page="holders"><i data-lucide="users" style="width:14px;height:14px"></i> Holders</a></li>
+      <li><a href="#" data-page="details"><i data-lucide="file-text" style="width:14px;height:14px"></i> Details</a></li>
+    </ul>
+
+    <div class="nav-right">
+      <div class="search-bar">
+        <i data-lucide="search" style="width:16px;height:16px" class="search-icon"></i>
+        <input type="text" placeholder="Search by address (mae.../manifest1...), tx hash, or block height">
+      </div>
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme" onclick="toggleTheme()">
+        <i data-lucide="moon" style="width:18px;height:18px" id="themeIcon"></i>
+      </button>
+      <div class="network-status">
+        <span class="status-dot"></span>
+        <span>Operational</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Chain Toggle Bar -->
+<div class="chain-toggle-bar">
+  <div class="container flex items-center gap-4" style="height: 44px;">
+    <div class="chain-toggle">
+      <button class="chain-btn active" data-chain="many">MANY Network</button>
+      <button class="chain-btn" data-chain="cosmos">MFX Cosmos</button>
+    </div>
+    <span style="font-size: 0.75rem; color: var(--color-text-faint); margin-left: auto;">
+      Last updated: <span class="mono" id="lastUpdated">loading...</span>
+    </span>
+  </div>
+</div>
+
+
+<!-- ============================================================
+     DASHBOARD PAGE
+     ============================================================ -->
+<section class="page-section active" id="page-dashboard">
+  <div class="container">
+
+    <!-- ============ MANY Network Dashboard ============ -->
+    <div class="chain-content active" id="chain-many-dashboard">
+
+      <!-- Blockchain KPIs -->
+      <div class="grid-4" style="margin-bottom: var(--space-4);">
+        <div class="kpi-card">
+          <div class="kpi-icon"><i data-lucide="layers" style="width:16px;height:16px"></i></div>
+          <div class="kpi-label">Block Height</div>
+          <div class="kpi-value skeleton" id="many-block-height">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</div>
+          <div class="kpi-sub">Neighborhood 6 (active)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon"><i data-lucide="activity" style="width:16px;height:16px"></i></div>
+          <div class="kpi-label">Total Transactions</div>
+          <div class="kpi-value skeleton" id="many-total-txs">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</div>
+          <div class="kpi-sub">Across all blocks</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon"><i data-lucide="coins" style="width:16px;height:16px"></i></div>
+          <div class="kpi-label">Total Tokens</div>
+          <div class="kpi-value skeleton" id="many-total-tokens">&nbsp;&nbsp;&nbsp;&nbsp;</div>
+          <div class="kpi-sub">Registered on-chain</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon"><i data-lucide="repeat" style="width:16px;height:16px"></i></div>
+          <div class="kpi-label">POWER:MFX Rate</div>
+          <div class="kpi-value skeleton" id="many-power-rate">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</div>
+          <div class="kpi-sub" style="font-style:italic;color:var(--color-text-faint)">via metrics API</div>
+        </div>
+      </div>
+
+      <!-- Row 2: Chain Stats -->
+      <div class="grid-4" style="margin-bottom: var(--space-6);">
+        <div class="kpi-card">
+          <div class="kpi-label"><i data-lucide="box" style="width:12px;height:12px"></i> Total Network Blocks</div>
+          <div class="kpi-value skeleton" style="font-size:1.25rem;" id="many-network-blocks">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</div>
+          <div class="kpi-sub">Across all time</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><i data-lucide="users" style="width:12px;height:12px"></i> Total Addresses</div>
+          <div class="kpi-value skeleton" style="font-size:1.25rem;" id="many-total-addresses">&nbsp;&nbsp;&nbsp;&nbsp;</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><i data-lucide="network" style="width:12px;height:12px"></i> Neighborhoods</div>
+          <div class="kpi-value skeleton" style="font-size:1.25rem;" id="many-neighborhoods">&nbsp;&nbsp;&nbsp;&nbsp;</div>
+          <div class="kpi-sub" id="many-neighborhoods-sub"></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><i data-lucide="landmark" style="width:12px;height:12px"></i> MFX Supply (MANY)</div>
+          <div class="kpi-value skeleton" style="font-size:1.25rem;" id="many-mfx-supply">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</div>
+        </div>
+      </div>
+
+      <!-- ======= INFRASTRUCTURE SECTION ======= -->
+      <div style="margin-bottom: var(--space-6);">
+        <div class="page-title" style="margin-bottom: var(--space-4);">
+          <h2 style="font-size:1.125rem;">Infrastructure</h2>
+          <span class="info-badge" data-tooltip="Real-time metrics from Talib Prometheus + MANY APIs"><i data-lucide="info" style="width:10px;height:10px"></i> Live Metrics</span>
+        </div>
+
+        <!-- Compute -->
+        <div class="infra-section">
+          <div class="infra-section-title"><i data-lucide="cpu" style="width:13px;height:13px"></i> Compute</div>
+          <div class="grid-4">
+            <div class="infra-card">
+              <div class="infra-label">Nodes</div>
+              <div class="infra-value skeleton" id="infra-nodes">&nbsp;&nbsp;&nbsp;</div>
+            </div>
+            <div class="infra-card">
+              <div class="infra-label">CPU Cores</div>
+              <div class="infra-value skeleton" id="infra-cpu">&nbsp;&nbsp;&nbsp;&nbsp;</div>
+            </div>
+            <div class="infra-card">
+              <div class="infra-label">GPUs</div>
+              <div class="infra-value skeleton" id="infra-gpus">&nbsp;&nbsp;</div>
+              <div class="infra-sub">2 NVIDIA · 9 AMD</div>
+            </div>
+            <div class="infra-card">
+              <div class="infra-label">Total Memory</div>
+              <div class="infra-value skeleton" id="infra-memory">&nbsp;&nbsp;&nbsp;&nbsp;</div>
+              <div class="infra-sub" id="infra-memory-used"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Network -->
+        <div class="infra-section" style="margin-top: var(--space-4);">
+          <div class="infra-section-title"><i data-lucide="globe" style="width:13px;height:13px"></i> Network</div>
+          <div class="grid-4">
+            <div class="infra-card">
+              <div class="infra-label">Web Servers</div>
+              <div class="infra-value skeleton" id="infra-webservers">&nbsp;&nbsp;</div>
+            </div>
+            <div class="infra-card">
+              <div class="infra-label">Sites Hosted</div>
+              <div class="infra-value skeleton" id="infra-sites">&nbsp;&nbsp;</div>
+            </div>
+            <div class="infra-card">
+              <div class="infra-label">Nginx req/s</div>
+              <div class="infra-value skeleton" id="infra-nginx">&nbsp;&nbsp;&nbsp;&nbsp;</div>
+            </div>
+            <div class="infra-card">
+              <div class="infra-label">Bandwidth</div>
+              <div class="infra-value skeleton" id="infra-bw-sent">&nbsp;&nbsp;&nbsp;&nbsp;</div>
+              <div class="infra-sub" id="infra-bw-recv"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Storage -->
+        <div class="infra-section" style="margin-top: var(--space-4);">
+          <div class="infra-section-title"><i data-lucide="hard-drive" style="width:13px;height:13px"></i> Storage</div>
+          <div class="grid-4">
+            <div class="infra-card">
+              <div class="infra-label">Object Storage</div>
+              <div class="infra-value skeleton" id="infra-storage">&nbsp;&nbsp;&nbsp;&nbsp;</div>
+              <div class="infra-sub" id="infra-objects"></div>
+            </div>
+            <div class="infra-card">
+              <div class="infra-label">Buckets</div>
+              <div class="infra-value skeleton" id="infra-buckets">&nbsp;&nbsp;&nbsp;</div>
+            </div>
+            <div class="infra-card">
+              <div class="infra-label">Disk Space</div>
+              <div class="infra-value skeleton" id="infra-disk">&nbsp;&nbsp;&nbsp;&nbsp;</div>
+              <div class="infra-sub" id="infra-disk-used"></div>
+            </div>
+            <div class="infra-card">
+              <div class="infra-label">Kubernetes</div>
+              <div class="infra-value skeleton" id="infra-kube">&nbsp;&nbsp;&nbsp;</div>
+              <div class="infra-sub" id="infra-kube-cpus"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Network Overview Chart -->
+      <div class="card" style="margin-bottom: var(--space-6);">
+        <div class="card-header">
+          <h3>Transaction Activity</h3>
+          <div class="flex gap-2">
+            <button class="btn" style="padding: 4px 12px; font-size: 0.75rem;">1H</button>
+            <button class="btn" style="padding: 4px 12px; font-size: 0.75rem; background: var(--color-accent-dim); color: var(--color-accent); border-color: var(--color-accent);">24H</button>
+            <button class="btn" style="padding: 4px 12px; font-size: 0.75rem;">7D</button>
+            <button class="btn" style="padding: 4px 12px; font-size: 0.75rem;">30D</button>
+          </div>
+        </div>
+        <div class="card-body" style="padding: 0;">
+          <div class="chart-placeholder">
+            <div class="chart-grid"><div class="chart-grid-line"></div><div class="chart-grid-line"></div><div class="chart-grid-line"></div><div class="chart-grid-line"></div></div>
+            <div class="chart-area"></div>
+            <div class="chart-line"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Two columns: Latest Txs + Latest Blocks (MANY) -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h3>Latest Transactions</h3>
+            <a href="#/transactions/many" class="btn" style="font-size:0.75rem;padding:4px 12px;">View All <i data-lucide="arrow-right" style="width:12px;height:12px"></i></a>
+          </div>
+          <div style="overflow-x: auto;" id="many-latest-txs">
+            <table class="data-table"><tbody><tr><td colspan="5" style="text-align:center;padding:var(--space-6)"><span class="skeleton" style="display:inline-block;width:200px;height:1em"></span></td></tr></tbody></table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Latest Blocks</h3>
+            <a href="#/blocks/many" class="btn" style="font-size:0.75rem;padding:4px 12px;">View All <i data-lucide="arrow-right" style="width:12px;height:12px"></i></a>
+          </div>
+          <div style="overflow-x: auto;" id="many-latest-blocks">
+            <table class="data-table"><tbody><tr><td colspan="4" style="text-align:center;padding:var(--space-6)"><span class="skeleton" style="display:inline-block;width:200px;height:1em"></span></td></tr></tbody></table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ MFX Cosmos Dashboard ============ -->
+    <div class="chain-content" id="chain-cosmos-dashboard">
+      <!-- KPI Row 1 -->
+      <div class="grid-4" style="margin-bottom: var(--space-4);">
+        <div class="kpi-card">
+          <div class="kpi-icon"><i data-lucide="layers" style="width:16px;height:16px"></i></div>
+          <div class="kpi-label">Block Height</div>
+          <div class="kpi-value skeleton" id="cosmos-block-height">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</div>
+          <div class="kpi-sub" id="cosmos-block-sub">~6.2s block time</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon"><i data-lucide="arrow-left-right" style="width:16px;height:16px"></i></div>
+          <div class="kpi-label">Total Transactions</div>
+          <div class="kpi-value skeleton" id="cosmos-total-txs">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</div>
+          <div class="kpi-sub" id="cosmos-total-txs-sub">Across all blocks</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon"><i data-lucide="shield-check" style="width:16px;height:16px"></i></div>
+          <div class="kpi-label">Active Validators</div>
+          <div class="kpi-value skeleton" id="cosmos-active-validators">&nbsp;&nbsp;&nbsp;&nbsp;</div>
+          <div class="kpi-sub" id="cosmos-validator-pct"></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon"><i data-lucide="percent" style="width:16px;height:16px"></i></div>
+          <div class="kpi-label">Staking APR</div>
+          <div class="kpi-value">0%</div>
+          <div class="kpi-sub">POA consensus</div>
+        </div>
+      </div>
+
+      <!-- KPI Row 2: Supply -->
+      <div class="grid-4" style="margin-bottom: var(--space-4);">
+        <div class="kpi-card">
+          <div class="kpi-label"><i data-lucide="landmark" style="width:12px;height:12px"></i> MFX Circulating Supply</div>
+          <div class="kpi-value skeleton" style="font-size:1.25rem;" id="cosmos-circulating">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</div>
+          <div class="kpi-sub" style="margin-top:4px;font-size:0.6875rem;color:var(--color-text-faint)">
+            Max Supply: <span class="mono skeleton" id="cosmos-total-supply" style="color:var(--color-text-muted)">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><i data-lucide="bolt" style="width:12px;height:12px"></i> PWR Supply</div>
+          <div class="kpi-value skeleton" style="font-size:1.25rem;" id="cosmos-pwr-supply">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><i data-lucide="shield" style="width:12px;height:12px"></i> POA Bonded</div>
+          <div class="kpi-value skeleton" style="font-size:1.25rem;" id="cosmos-poa-bonded">&nbsp;&nbsp;&nbsp;&nbsp;</div>
+          <div class="kpi-sub" id="cosmos-poa-pct"></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><i data-lucide="trending-up" style="width:12px;height:12px"></i> Inflation</div>
+          <div class="kpi-value skeleton" style="font-size:1.25rem;" id="cosmos-inflation">&nbsp;&nbsp;</div>
+        </div>
+      </div>
+
+      <!-- Burn & Usage Card -->
+      <div class="card" style="margin-bottom: var(--space-6); border-left: 3px solid var(--color-error);">
+        <div class="card-header" style="padding-bottom: var(--space-3);">
+          <h3 style="display:flex;align-items:center;gap:var(--space-2)"><i data-lucide="flame" style="width:16px;height:16px;color:var(--color-error)"></i> Burn & Usage</h3>
+          <span style="font-size:0.6875rem;color:var(--color-text-faint);font-style:italic">MFX burned to create PWR • PWR burned for network usage</span>
+        </div>
+        <!-- Row 1: MFX Burns -->
+        <div style="padding:0 var(--space-5) var(--space-4) var(--space-5);">
+          <div style="font-size:0.625rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--color-text-faint);margin-bottom:var(--space-3);display:flex;align-items:center;gap:var(--space-2)"><span style="width:8px;height:8px;border-radius:50%;background:var(--color-error);display:inline-block"></span> MFX Burned (to create PWR at 3.79:1)</div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-4);">
+            <div>
+              <div style="font-size:0.6875rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--color-text-muted);margin-bottom:var(--space-1)">Total MFX Burned</div>
+              <div class="mono skeleton" style="font-size:1.25rem;font-weight:700;color:var(--color-error)" id="burn-mfx-total">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</div>
+              <div style="font-size:0.6875rem;color:var(--color-text-faint);margin-top:2px" id="burn-mfx-pct"></div>
+            </div>
+            <div>
+              <div style="font-size:0.6875rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--color-text-muted);margin-bottom:var(--space-1)">Total PWR Created</div>
+              <div class="mono skeleton" style="font-size:1.25rem;font-weight:600;color:var(--color-text)" id="burn-pwr-minted">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</div>
+              <div style="font-size:0.6875rem;color:var(--color-text-faint);margin-top:2px" id="burn-mint-count"></div>
+            </div>
+            <div>
+              <div style="font-size:0.6875rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--color-text-muted);margin-bottom:var(--space-1)">Conversion Rate</div>
+              <div class="mono skeleton" style="font-size:1.25rem;font-weight:600;color:var(--color-text)" id="burn-rate">&nbsp;&nbsp;&nbsp;&nbsp;</div>
+              <div style="font-size:0.6875rem;color:var(--color-text-faint);margin-top:2px">Set by governance</div>
+            </div>
+          </div>
+        </div>
+        <div style="border-top:1px solid var(--color-border-subtle);margin:0 var(--space-5);"></div>
+        <!-- Row 2: PWR Usage Burns -->
+        <div style="padding:var(--space-4) var(--space-5) var(--space-4) var(--space-5);">
+          <div style="font-size:0.625rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--color-text-faint);margin-bottom:var(--space-3);display:flex;align-items:center;gap:var(--space-2)"><span style="width:8px;height:8px;border-radius:50%;background:var(--color-warning);display:inline-block"></span> PWR Burned (for network usage)</div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-4);">
+            <div>
+              <div style="font-size:0.6875rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--color-text-muted);margin-bottom:var(--space-1)">Total PWR Burned</div>
+              <div class="mono skeleton" style="font-size:1.25rem;font-weight:700;color:var(--color-warning)" id="burn-pwr-burned">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</div>
+              <div style="font-size:0.6875rem;color:var(--color-text-faint);margin-top:2px" id="burn-pwr-burn-count"></div>
+            </div>
+            <div>
+              <div style="font-size:0.6875rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--color-text-muted);margin-bottom:var(--space-1)">PWR Remaining</div>
+              <div class="mono skeleton" style="font-size:1.25rem;font-weight:600;color:var(--color-accent)" id="burn-pwr-remaining">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</div>
+              <div style="font-size:0.6875rem;color:var(--color-text-faint);margin-top:2px" id="burn-pwr-consumed-pct"></div>
+            </div>
+            <div>
+              <div style="font-size:0.6875rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--color-text-muted);margin-bottom:var(--space-1)">Total Burn + Mint Txs</div>
+              <div class="mono skeleton" style="font-size:1.25rem;font-weight:600;color:var(--color-text)" id="burn-total-txs">&nbsp;&nbsp;&nbsp;</div>
+              <div style="font-size:0.6875rem;color:var(--color-text-faint);margin-top:2px" id="burn-total-txs-sub"></div>
+            </div>
+          </div>
+        </div>
+        <!-- Burn mechanism explainer -->
+        <div style="padding:var(--space-3) var(--space-5) var(--space-4);border-top:1px solid var(--color-border-subtle);display:flex;align-items:flex-start;gap:var(--space-3)">
+          <i data-lucide="info" style="width:14px;height:14px;color:var(--color-text-faint);flex-shrink:0;margin-top:2px"></i>
+          <div style="font-size:0.75rem;color:var(--color-text-faint);line-height:1.5">
+            <strong style="color:var(--color-text-muted)">Burn-and-mint equilibrium:</strong> MFX is burned at the governance-set rate (3.79:1) to create PWR credits. PWR is then consumed for network services (compute, storage, bandwidth) via <span class="mono" style="font-size:0.6875rem">MsgBurn</span>. Service providers earn newly minted MFX as rewards, completing the cycle.
+          </div>
+        </div>
+      </div>
+
+      <!-- Two columns: Cosmos latest Txs + Blocks -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h3>Latest Transactions</h3>
+            <a href="#/transactions/cosmos" class="btn" style="font-size:0.75rem;padding:4px 12px;">View All <i data-lucide="arrow-right" style="width:12px;height:12px"></i></a>
+          </div>
+          <div style="overflow-x: auto;" id="cosmos-latest-txs">
+            <table class="data-table"><tbody><tr><td colspan="5" style="text-align:center;padding:var(--space-6)"><span class="skeleton" style="display:inline-block;width:200px;height:1em"></span></td></tr></tbody></table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3>Latest Blocks</h3>
+            <a href="#/blocks/cosmos" class="btn" style="font-size:0.75rem;padding:4px 12px;">View All <i data-lucide="arrow-right" style="width:12px;height:12px"></i></a>
+          </div>
+          <div style="overflow-x: auto;" id="cosmos-latest-blocks">
+            <table class="data-table"><tbody><tr><td colspan="5" style="text-align:center;padding:var(--space-6)"><span class="skeleton" style="display:inline-block;width:200px;height:1em"></span></td></tr></tbody></table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ============================================================
+     BLOCKS PAGE
+     ============================================================ -->
+<section class="page-section" id="page-blocks">
+  <div class="container">
+    <div class="page-title">
+      <h2>Blocks</h2>
+      <span class="badge-count" id="blocks-total-badge">loading...</span>
+      <div class="page-title-actions">
+        <button class="btn"><i data-lucide="download" style="width:14px;height:14px"></i> Export CSV</button>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="flex items-center gap-2">
+        <i data-lucide="filter" style="width:14px;height:14px;color:var(--color-text-muted)"></i>
+        <span style="font-size:0.8125rem;color:var(--color-text-muted);font-weight:500;">Filters:</span>
+      </div>
+      <input type="text" class="filter-input" placeholder="From height" style="width:120px;">
+      <span style="color:var(--color-text-faint)">–</span>
+      <input type="text" class="filter-input" placeholder="To height" style="width:120px;">
+      <input type="date" class="filter-input" style="width:150px;">
+      <input type="date" class="filter-input" style="width:150px;">
+      <button class="btn btn-accent" style="padding: var(--space-2) var(--space-4);">Apply</button>
+    </div>
+
+    <!-- MANY Blocks -->
+    <div class="chain-content active" id="chain-many-blocks">
+      <div class="card">
+        <div style="text-align:center;padding:var(--space-8)"><span class="skeleton" style="display:inline-block;width:300px;height:1em"></span></div>
+      </div>
+    </div>
+
+    <!-- Cosmos Blocks -->
+    <div class="chain-content" id="chain-cosmos-blocks">
+      <div class="card">
+        <div style="text-align:center;padding:var(--space-8)"><span class="skeleton" style="display:inline-block;width:300px;height:1em"></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     TRANSACTIONS PAGE
+     ============================================================ -->
+<section class="page-section" id="page-transactions">
+  <div class="container">
+    <div class="page-title">
+      <h2>Transactions</h2>
+      <span class="badge-count" id="txs-total-badge">loading...</span>
+      <div class="page-title-actions">
+        <button class="btn"><i data-lucide="download" style="width:14px;height:14px"></i> Export CSV</button>
+      </div>
+    </div>
+
+    <!-- MANY Transactions -->
+    <div class="chain-content active" id="chain-many-transactions">
+      <div class="filter-bar">
+        <div class="flex items-center gap-2">
+          <i data-lucide="filter" style="width:14px;height:14px;color:var(--color-text-muted)"></i>
+          <span style="font-size:0.8125rem;color:var(--color-text-muted);font-weight:500;">Filters:</span>
+        </div>
+        <select class="filter-select">
+          <option>All Methods</option>
+          <option>ledger.send</option><option>tokens.mint</option><option>tokens.burn</option>
+          <option>tokens.create</option><option>account.create</option><option>kvstore.put</option>
+          <option>kvstore.get</option><option>idstore.store</option>
+        </select>
+        <input type="text" class="filter-input" placeholder="Address (mae...)" style="width:180px;">
+        <button class="btn btn-accent" style="padding: var(--space-2) var(--space-4);">Apply</button>
+      </div>
+      <div class="card">
+        <div style="text-align:center;padding:var(--space-8)"><span class="skeleton" style="display:inline-block;width:300px;height:1em"></span></div>
+      </div>
+    </div>
+
+    <!-- Cosmos Transactions -->
+    <div class="chain-content" id="chain-cosmos-transactions">
+      <div class="filter-bar">
+        <div class="flex items-center gap-2">
+          <i data-lucide="filter" style="width:14px;height:14px;color:var(--color-text-muted)"></i>
+          <span style="font-size:0.8125rem;color:var(--color-text-muted);font-weight:500;">Filters:</span>
+        </div>
+        <select class="filter-select">
+          <option>All Status</option><option>Success</option><option>Failed</option>
+        </select>
+        <select class="filter-select">
+          <option>All Types (27)</option>
+          <option>Burn</option><option>Change Admin</option>
+          <option>Channel Open Ack</option><option>Channel Open Confirm</option><option>Channel Open Init</option><option>Channel Open Try</option>
+          <option>Connection Open Ack</option><option>Connection Open Confirm</option><option>Connection Open Init</option><option>Connection Open Try</option>
+          <option>Contract</option><option>Create Client</option><option>Create Denom</option><option>Create Group With Policy</option><option>Create Validator</option>
+          <option>Exec</option><option>IBC Acknowledgement</option><option>IBC Received</option><option>IBC Transfer</option><option>IBC Update Client</option>
+          <option>Mint</option><option>Send</option><option>Set Denom Metadata</option><option>Submit Proposal</option>
+          <option>Unjail</option><option>Vote</option><option>Withdraw Proposal</option>
+        </select>
+        <input type="text" class="filter-input" placeholder="Address (manifest1...)" style="width:180px;">
+        <button class="btn btn-accent" style="padding: var(--space-2) var(--space-4);">Apply</button>
+      </div>
+      <div class="card">
+        <div style="text-align:center;padding:var(--space-8)"><span class="skeleton" style="display:inline-block;width:300px;height:1em"></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     VALIDATORS PAGE
+     ============================================================ -->
+<section class="page-section" id="page-validators">
+  <div class="container">
+    <div class="page-title">
+      <h2>Validators</h2>
+      <span class="info-badge" data-tooltip="Proof of Authority — Equal voting power per validator"><i data-lucide="shield" style="width:10px;height:10px"></i> POA Chain</span>
+      <span class="badge-count" id="val-count-badge">loading...</span>
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat-item"><div class="stat-label">Bonded POA</div><div class="stat-value skeleton" id="val-bonded">&nbsp;&nbsp;&nbsp;&nbsp;</div></div>
+      <div class="stat-item"><div class="stat-label">Bonded %</div><div class="stat-value skeleton" id="val-bonded-pct">&nbsp;&nbsp;&nbsp;&nbsp;</div></div>
+      <div class="stat-item"><div class="stat-label">Commission (all)</div><div class="stat-value">0%</div></div>
+      <div class="stat-item"><div class="stat-label">Voting Power (each)</div><div class="stat-value">1 POA</div></div>
+      <div class="stat-item"><div class="stat-label">Share (each)</div><div class="stat-value skeleton" id="val-share">&nbsp;&nbsp;&nbsp;&nbsp;</div></div>
+      <div class="stat-item"><div class="stat-label">Staking APR</div><div class="stat-value">0%</div></div>
+    </div>
+
+    <div class="card">
+      <div style="overflow-x: auto;">
+        <table class="data-table">
+          <thead><tr><th>#</th><th>Validator</th><th>Voting Power</th><th>Share</th><th>Commission</th><th>Delegators</th><th>Uptime</th><th>Status</th></tr></thead>
+          <tbody id="validators-tbody">
+            <tr><td colspan="8" style="text-align:center;padding:var(--space-8)"><span class="skeleton" style="display:inline-block;width:300px;height:1em"></span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     TOKENS PAGE
+     ============================================================ -->
+<section class="page-section" id="page-tokens">
+  <div class="container">
+    <div class="page-title">
+      <h2>Tokens</h2>
+      <span class="badge-count" id="tokens-count-badge">loading...</span>
+    </div>
+
+    <!-- MANY Tokens -->
+    <div class="chain-content active" id="chain-many-tokens">
+      <h3 style="font-size: 1rem; font-weight: 600; margin-bottom: var(--space-4); color: var(--color-text-secondary);">MANY Network Tokens</h3>
+      <div class="token-grid" id="many-tokens-grid">
+        <div style="text-align:center;padding:var(--space-8);grid-column:1/-1"><span class="skeleton" style="display:inline-block;width:200px;height:1em"></span></div>
+      </div>
+    </div>
+
+    <!-- Cosmos Tokens -->
+    <div class="chain-content" id="chain-cosmos-tokens">
+      <h3 style="font-size: 1rem; font-weight: 600; margin-bottom: var(--space-4); color: var(--color-text-secondary);">MFX Cosmos Assets <span class="badge-count">4 tokens</span></h3>
+      <div class="card">
+        <div style="overflow-x: auto;" id="cosmos-tokens-table">
+          <div style="text-align:center;padding:var(--space-8)"><span class="skeleton" style="display:inline-block;width:300px;height:1em"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     GOVERNANCE PAGE — Cosmos-only, static mockup
+     ============================================================ -->
+<section class="page-section" id="page-governance">
+  <div class="container">
+    <div class="page-title">
+      <h2>Governance</h2>
+      <span class="badge badge-accent" style="font-size: 0.75rem;">Cosmos Only</span>
+      <span class="info-badge" data-tooltip="Governance proposals are only available on the Cosmos chain"><i data-lucide="info" style="width:10px;height:10px"></i> Cosmos-only</span>
+    </div>
+
+    <div class="toggle-tabs" style="margin-bottom: var(--space-6);">
+      <button class="toggle-tab active">All (5)</button>
+      <button class="toggle-tab">Active (1)</button>
+      <button class="toggle-tab">Passed (3)</button>
+      <button class="toggle-tab">Rejected (1)</button>
+    </div>
+
+    <div class="gov-card" style="border-left: 3px solid var(--color-success);">
+      <div class="gov-id">#5</div>
+      <div class="gov-title">Enable IBC Transfer Module v2</div>
+      <div class="gov-meta"><span class="badge badge-success">Voting</span><span>Type: <strong>Software Upgrade</strong></span><span>Voting ends: <span class="mono">Apr 8, 2026</span></span></div>
+      <div style="margin-bottom: var(--space-2);"><div class="vote-bar"><div class="vote-yes" style="width: 68%;"></div><div class="vote-no" style="width: 12%;"></div><div class="vote-abstain" style="width: 20%;"></div></div></div>
+      <div class="gov-vote-labels"><span>Yes <span class="mono" style="color:var(--color-success)">68%</span></span><span>No <span class="mono" style="color:var(--color-error)">12%</span></span><span>Abstain <span class="mono">20%</span></span></div>
+    </div>
+    <div class="gov-card">
+      <div class="gov-id">#4</div><div class="gov-title">Update Group Module Parameters</div>
+      <div class="gov-meta"><span class="badge badge-accent">Passed</span><span>Type: <strong>Parameter Change</strong></span><span>Ended: <span class="mono">Mar 15, 2026</span></span></div>
+      <div style="margin-bottom: var(--space-2);"><div class="vote-bar"><div class="vote-yes" style="width: 92%;"></div><div class="vote-no" style="width: 3%;"></div><div class="vote-abstain" style="width: 5%;"></div></div></div>
+      <div class="gov-vote-labels"><span>Yes <span class="mono" style="color:var(--color-success)">92%</span></span><span>No <span class="mono" style="color:var(--color-error)">3%</span></span><span>Abstain <span class="mono">5%</span></span></div>
+    </div>
+    <div class="gov-card">
+      <div class="gov-id">#3</div><div class="gov-title">Increase Validator Set to 24</div>
+      <div class="gov-meta"><span class="badge badge-accent">Passed</span><span>Type: <strong>Parameter Change</strong></span><span>Ended: <span class="mono">Feb 28, 2026</span></span></div>
+      <div style="margin-bottom: var(--space-2);"><div class="vote-bar"><div class="vote-yes" style="width: 85%;"></div><div class="vote-no" style="width: 5%;"></div><div class="vote-abstain" style="width: 10%;"></div></div></div>
+      <div class="gov-vote-labels"><span>Yes <span class="mono" style="color:var(--color-success)">85%</span></span><span>No <span class="mono" style="color:var(--color-error)">5%</span></span><span>Abstain <span class="mono">10%</span></span></div>
+    </div>
+    <div class="gov-card">
+      <div class="gov-id">#2</div><div class="gov-title">Community Pool Spend — Marketing Fund</div>
+      <div class="gov-meta"><span class="badge badge-accent">Passed</span><span>Type: <strong>Community Spend</strong></span><span>Ended: <span class="mono">Jan 20, 2026</span></span></div>
+      <div style="margin-bottom: var(--space-2);"><div class="vote-bar"><div class="vote-yes" style="width: 78%;"></div><div class="vote-no" style="width: 10%;"></div><div class="vote-abstain" style="width: 12%;"></div></div></div>
+      <div class="gov-vote-labels"><span>Yes <span class="mono" style="color:var(--color-success)">78%</span></span><span>No <span class="mono" style="color:var(--color-error)">10%</span></span><span>Abstain <span class="mono">12%</span></span></div>
+    </div>
+    <div class="gov-card" style="border-left: 3px solid var(--color-error);">
+      <div class="gov-id">#1</div><div class="gov-title">Enable Cosmwasm Smart Contracts v1</div>
+      <div class="gov-meta"><span class="badge badge-error">Rejected</span><span>Type: <strong>Software Upgrade</strong></span><span>Ended: <span class="mono">Dec 1, 2025</span></span></div>
+      <div style="margin-bottom: var(--space-2);"><div class="vote-bar"><div class="vote-yes" style="width: 35%;"></div><div class="vote-no" style="width: 55%;"></div><div class="vote-abstain" style="width: 10%;"></div></div></div>
+      <div class="gov-vote-labels"><span>Yes <span class="mono" style="color:var(--color-success)">35%</span></span><span>No <span class="mono" style="color:var(--color-error)">55%</span></span><span>Abstain <span class="mono">10%</span></span></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     HOLDERS PAGE — Conceptual/future
+     ============================================================ -->
+<section class="page-section" id="page-holders">
+  <div class="container">
+    <div class="page-title">
+      <h2>Holders & Token Analytics</h2>
+      <span class="info-badge" data-tooltip="Holder data requires an indexing service — not yet available from chain APIs"><i data-lucide="info" style="width:10px;height:10px"></i> Requires Indexing</span>
+      <div class="page-title-actions">
+        <button class="btn" style="font-size:0.75rem;padding:6px 14px;"><i data-lucide="download" style="width:12px;height:12px"></i> Export CSV</button>
+      </div>
+    </div>
+
+    <div class="dev-note" style="margin-bottom:var(--space-6);max-width:600px;">
+      Holder analytics require a dedicated indexing service that tracks balance changes across all accounts. This page is a conceptual design for when indexing is available.
+    </div>
+
+    <div class="holders-token-select">
+      <span style="font-size:0.8125rem;color:var(--color-text-muted);font-weight:500">Token:</span>
+      <div class="toggle-tabs" id="holderTokenTabs">
+        <button class="toggle-tab active" data-holder-token="mfx">MFX</button>
+        <button class="toggle-tab" data-holder-token="pwr">PWR</button>
+        <button class="toggle-tab" data-holder-token="poa">POA</button>
+        <button class="toggle-tab" data-holder-token="osmo">OSMO</button>
+      </div>
+    </div>
+
+    <div class="holders-summary-grid">
+      <div class="holders-summary-card"><div class="summary-label">Total Holders</div><div class="summary-value">—</div><div class="summary-sub">Requires indexing</div></div>
+      <div class="holders-summary-card"><div class="summary-label">Top 10 Concentration</div><div class="summary-value">—</div><div class="summary-sub">of total supply</div></div>
+      <div class="holders-summary-card"><div class="summary-label">Median Holdings</div><div class="summary-value">—</div><div class="summary-sub">per wallet</div></div>
+      <div class="holders-summary-card"><div class="summary-label">Active Holders (30d)</div><div class="summary-value">—</div><div class="summary-sub">Requires indexing</div></div>
+    </div>
+
+    <div class="holders-header">
+      <div class="card">
+        <div class="card-header"><h3>Holders Distribution</h3></div>
+        <div class="holders-pie-container">
+          <div class="pie-svg-wrap">
+            <svg width="200" height="200" viewBox="0 0 200 200" style="transform:rotate(-90deg)">
+              <circle cx="100" cy="100" r="80" fill="none" stroke="var(--color-border-subtle)" stroke-width="32" opacity="0.3"/>
+              <text x="100" y="110" fill="var(--color-text-muted)" font-size="12" text-anchor="middle" style="transform:rotate(90deg);transform-origin:center" font-family="var(--font-body)">No data yet</text>
+            </svg>
+          </div>
+          <div class="pie-legend">
+            <div class="pie-legend-item"><div class="pie-legend-dot" style="background:var(--color-border-subtle)"></div><span class="pie-legend-label" style="color:var(--color-text-faint)">Awaiting indexer</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>Holder Tiers</h3></div>
+        <div style="padding: var(--space-4) var(--space-5);">
+          <table class="data-table" style="font-size:0.8125rem">
+            <thead><tr><th>Tier</th><th>Range</th><th>Holders</th><th>% of Total</th></tr></thead>
+            <tbody>
+              <tr><td><span style="color:var(--color-accent);font-weight:600">Whale</span></td><td class="mono" style="color:var(--color-text-muted)">&gt; 10M MFX</td><td class="mono">—</td><td><div class="holdings-bar-wrap"><div class="holdings-bar"><div class="holdings-bar-fill" style="width:0%"></div></div><span class="holdings-bar-pct">—</span></div></td></tr>
+              <tr><td><span style="color:#6366f1;font-weight:600">Shark</span></td><td class="mono" style="color:var(--color-text-muted)">1M — 10M</td><td class="mono">—</td><td><div class="holdings-bar-wrap"><div class="holdings-bar"><div class="holdings-bar-fill" style="width:0%"></div></div><span class="holdings-bar-pct">—</span></div></td></tr>
+              <tr><td><span style="color:#f59e0b;font-weight:600">Dolphin</span></td><td class="mono" style="color:var(--color-text-muted)">100K — 1M</td><td class="mono">—</td><td><div class="holdings-bar-wrap"><div class="holdings-bar"><div class="holdings-bar-fill" style="width:0%"></div></div><span class="holdings-bar-pct">—</span></div></td></tr>
+              <tr><td><span style="color:#22c55e;font-weight:600">Fish</span></td><td class="mono" style="color:var(--color-text-muted)">10K — 100K</td><td class="mono">—</td><td><div class="holdings-bar-wrap"><div class="holdings-bar"><div class="holdings-bar-fill" style="width:0%"></div></div><span class="holdings-bar-pct">—</span></div></td></tr>
+              <tr><td><span style="color:var(--color-text-muted);font-weight:600">Shrimp</span></td><td class="mono" style="color:var(--color-text-muted)">&lt; 10K</td><td class="mono">—</td><td><div class="holdings-bar-wrap"><div class="holdings-bar"><div class="holdings-bar-fill" style="width:0%"></div></div><span class="holdings-bar-pct">—</span></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3>All Holders</h3>
+        <div class="flex items-center gap-3">
+          <div class="search-bar" style="width:220px"><i data-lucide="search" style="width:14px;height:14px" class="search-icon"></i><input type="text" placeholder="Search by address..."></div>
+        </div>
+      </div>
+      <div style="padding:var(--space-8);text-align:center;color:var(--color-text-faint);">
+        <i data-lucide="database" style="width:48px;height:48px;opacity:0.3;margin-bottom:var(--space-4);display:inline-block"></i>
+        <div style="font-size:0.9375rem;font-weight:500;margin-bottom:var(--space-2)">Holder data not yet available</div>
+        <div style="font-size:0.8125rem">An indexing service is required to track individual account balances. This feature is planned for a future release.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     DETAILS PAGE
+     ============================================================ -->
+<section class="page-section" id="page-details">
+  <div class="container">
+    <div class="page-title">
+      <h2>Detail Views</h2>
+      <span style="font-size:0.8125rem;color:var(--color-text-muted)">Sample detail mockups for blocks, transactions, and accounts</span>
+    </div>
+
+    <!-- Block Detail (Cosmos example) -->
+    <div class="detail-overlay" style="margin-bottom: var(--space-6);">
+      <div class="detail-header">
+        <i data-lucide="box" style="width:20px;height:20px;color:var(--color-accent)"></i>
+        <span class="detail-title">Block <span class="mono" style="color:var(--color-accent)">#6,040,504</span></span>
+        <span class="badge badge-success" style="margin-left:var(--space-2)">Finalized</span>
+      </div>
+      <div class="detail-tabs"><button class="detail-tab active">Overview</button><button class="detail-tab">Transactions (3)</button><button class="detail-tab">Events</button></div>
+      <div>
+        <div class="detail-row"><div class="detail-label">Block Height</div><div class="detail-value mono">6,040,504</div></div>
+        <div class="detail-row"><div class="detail-label">Block Hash</div><div class="detail-value"><span class="mono" style="color:var(--color-accent)">7A3F8B2D1E4C9F6AB7D3E8A2C5F1D9B4E6A3C7F2D8B1E5A9F4C6D2B8E3A7F1</span><button class="copy-btn" data-copy="7A3F8B2D1E4C9F6AB7D3E8A2C5F1D9B4E6A3C7F2D8B1E5A9F4C6D2B8E3A7F1"><i data-lucide="copy" style="width:12px;height:12px"></i></button></div></div>
+        <div class="detail-row"><div class="detail-label">Timestamp</div><div class="detail-value mono">Apr 10, 2026 15:18:42 UTC</div></div>
+        <div class="detail-row"><div class="detail-label">Proposer</div><div class="detail-value"><span style="color:var(--color-text-secondary)">mainnet-ledger-002</span></div></div>
+        <div class="detail-row"><div class="detail-label">Transactions</div><div class="detail-value mono">3</div></div>
+        <div class="detail-row"><div class="detail-label">Gas Used / Limit</div><div class="detail-value mono">245,891 / 500,000 <span style="color:var(--color-text-muted)">(49.18%)</span></div></div>
+        <div class="detail-row"><div class="detail-label">Block Reward</div><div class="detail-value mono">0 MFX</div></div>
+      </div>
+    </div>
+
+    <!-- Transaction Detail -->
+    <div class="detail-overlay" style="margin-bottom: var(--space-6);">
+      <div class="detail-header">
+        <i data-lucide="arrow-left-right" style="width:20px;height:20px;color:var(--color-accent)"></i>
+        <span class="detail-title">Transaction</span>
+        <span class="badge badge-success" style="margin-left:var(--space-2)">Success</span>
+      </div>
+      <div class="detail-tabs"><button class="detail-tab active">Overview</button><button class="detail-tab">Messages (1)</button><button class="detail-tab">Events (4)</button></div>
+      <div>
+        <div class="detail-row"><div class="detail-label">Transaction Hash</div><div class="detail-value"><span class="mono" style="color:var(--color-accent)">A7F3B29D1E4C8F6AB7D3E8A2C5F1D9B46E3AC7F2D8B1E5A9F4C6D2B8E3A79D1E</span><button class="copy-btn" data-copy="A7F3B29D1E4C8F6AB7D3E8A2C5F1D9B46E3AC7F2D8B1E5A9F4C6D2B8E3A79D1E"><i data-lucide="copy" style="width:12px;height:12px"></i></button></div></div>
+        <div class="detail-row"><div class="detail-label">Status</div><div class="detail-value"><span class="badge badge-success">Success</span></div></div>
+        <div class="detail-row"><div class="detail-label">Block</div><div class="detail-value"><a class="hash-link" href="#/details/block/6040504">6,040,504</a></div></div>
+        <div class="detail-row"><div class="detail-label">Timestamp</div><div class="detail-value mono">Apr 10, 2026 15:18:42 UTC</div></div>
+        <div class="detail-row"><div class="detail-label">Type</div><div class="detail-value"><span class="badge badge-accent">Exec</span> <span style="color:var(--color-text-muted);font-size:0.75rem">cosmos.group.v1.MsgExec</span></div></div>
+        <div class="detail-row"><div class="detail-label">From</div><div class="detail-value"><a class="hash-link" href="#">manifest1q7dvk49x4k2fxwz7m3ykr9ld5n8v2eh5s</a><button class="copy-btn" data-copy="manifest1q7dvk49x4k2fxwz7m3ykr9ld5n8v2eh5s"><i data-lucide="copy" style="width:12px;height:12px"></i></button></div></div>
+        <div class="detail-row"><div class="detail-label">To</div><div class="detail-value"><a class="hash-link" href="#">manifest1v8mnz03m3n7wxpqd4z6y8c2j9f5k7h4rn</a><button class="copy-btn" data-copy="manifest1v8mnz03m3n7wxpqd4z6y8c2j9f5k7h4rn"><i data-lucide="copy" style="width:12px;height:12px"></i></button></div></div>
+        <div class="detail-row"><div class="detail-label">Value</div><div class="detail-value mono">1,250 MFX</div></div>
+        <div class="detail-row"><div class="detail-label">Transaction Fee</div><div class="detail-value mono">0.005 MFX</div></div>
+        <div class="detail-row"><div class="detail-label">Gas Used / Limit</div><div class="detail-value mono">82,341 / 200,000</div></div>
+        <div class="detail-row"><div class="detail-label">Memo</div><div class="detail-value" style="color:var(--color-text-muted);font-style:italic">— none —</div></div>
+      </div>
+    </div>
+
+    <!-- Account/Address Detail -->
+    <div class="detail-overlay">
+      <div class="detail-header">
+        <i data-lucide="user" style="width:20px;height:20px;color:var(--color-accent)"></i>
+        <span class="detail-title">Account</span>
+      </div>
+      <div class="detail-tabs"><button class="detail-tab active">Overview</button><button class="detail-tab">Transactions (47)</button><button class="detail-tab">Token Holdings</button></div>
+      <div>
+        <div class="detail-row"><div class="detail-label">Address</div><div class="detail-value"><span class="mono" style="color:var(--color-accent)">manifest1q7dvk49x4k2fxwz7m3ykr9ld5n8v2eh5s</span><button class="copy-btn" data-copy="manifest1q7dvk49x4k2fxwz7m3ykr9ld5n8v2eh5s"><i data-lucide="copy" style="width:12px;height:12px"></i></button></div></div>
+        <div class="detail-row"><div class="detail-label">MFX Balance</div><div class="detail-value mono">524,891.42 MFX</div></div>
+        <div class="detail-row"><div class="detail-label">PWR Balance</div><div class="detail-value mono">1,250.00 PWR</div></div>
+        <div class="detail-row"><div class="detail-label">Total Transactions</div><div class="detail-value mono">47</div></div>
+        <div class="detail-row"><div class="detail-label">First Seen</div><div class="detail-value mono">Dec 15, 2025</div></div>
+        <div class="detail-row"><div class="detail-label">Last Active</div><div class="detail-value mono">Apr 10, 2026</div></div>
+      </div>
+      <div style="padding: var(--space-5);">
+        <h4 style="font-size:0.8125rem;font-weight:600;margin-bottom:var(--space-3);color:var(--color-text)">Token Holdings</h4>
+        <div class="token-balance-row">
+          <div class="flex items-center gap-2"><div style="width:20px;height:20px;border-radius:50%;background:var(--color-accent-dim);display:flex;align-items:center;justify-content:center;font-size:0.5rem;font-weight:700;color:var(--color-accent)">MFX</div><span style="font-size:0.8125rem">MFX</span></div>
+          <span class="mono" style="font-size:0.8125rem">524,891.42</span>
+        </div>
+        <div class="token-balance-row">
+          <div class="flex items-center gap-2"><div style="width:20px;height:20px;border-radius:50%;background:rgba(99,102,241,0.12);display:flex;align-items:center;justify-content:center;font-size:0.5rem;font-weight:700;color:#818cf8">PWR</div><span style="font-size:0.8125rem">PWR</span></div>
+          <span class="mono" style="font-size:0.8125rem">1,250.00</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="footer-brand-name flex items-center gap-2">
+          <svg width="20" height="20" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M6 24V8l5 8 5-8 5 8 5-8v16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--color-accent)"/>
+          </svg>
+          Manifest Network
+        </div>
+        <div class="footer-brand-sub">Built by the Lifted Initiative</div>
+      </div>
+      <div class="footer-links">
+        <a href="https://talib.liftedinit.app/api" class="footer-link flex items-center gap-1" target="_blank"><i data-lucide="code" style="width:14px;height:14px"></i> API Docs</a>
+        <a href="#" class="footer-link flex items-center gap-1"><i data-lucide="book-open" style="width:14px;height:14px"></i> Docs</a>
+        <a href="#" class="footer-link flex items-center gap-1"><i data-lucide="github" style="width:14px;height:14px"></i> GitHub</a>
+        <a href="#" class="footer-link flex items-center gap-1"><i data-lucide="message-circle" style="width:14px;height:14px"></i> Discord</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 Manifest Network. All rights reserved.</span>
+      <span>Powered by MANY Protocol & Cosmos SDK</span>
+    </div>
+  </div>
+</footer>
+
+<!-- App JS (ES Modules) -->
+<script type="module" src="js/app.js"></script>
+
+</body>
+</html>

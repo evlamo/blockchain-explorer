@@ -1,0 +1,14 @@
+{
+  "name": "manifest-explorer",
+  "version": "1.0.0",
+  "description": "Manifest Network Blockchain Explorer — MANY + Cosmos dual-chain explorer with live API integration",
+  "private": true,
+  "scripts": {
+    "dev": "npx serve . -p 3000 -s",
+    "start": "npx serve . -p 8080 -s"
+  },
+  "devDependencies": {},
+  "keywords": ["blockchain", "explorer", "manifest", "cosmos", "many"],
+  "author": "Manifest Network",
+  "license": "MIT"
+}
