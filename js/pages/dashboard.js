@@ -20,9 +20,10 @@ export async function loadManyDashboard() {
   ]);
 
   // Also fetch neighborhood list for count
-  const neighborhoods = await manyAPI.getNeighborhoods();
-  const activeCount = neighborhoods ? neighborhoods.filter(n => n.enabled).length : 1;
-  const totalNeighborhoods = neighborhoods ? neighborhoods.length : 5;
+  let neighborhoods = await manyAPI.getNeighborhoods();
+  if (!Array.isArray(neighborhoods)) neighborhoods = neighborhoods?.items || [];
+  const activeCount = neighborhoods.length > 0 ? neighborhoods.filter(n => n.enabled).length : 1;
+  const totalNeighborhoods = neighborhoods.length > 0 ? neighborhoods.length : 5;
 
   // ── KPI Row 1 ──
   setVal('many-block-height', neighborhood ? formatNumber(neighborhood.blockHeight, 0) : '—');
@@ -54,10 +55,16 @@ export async function loadManyDashboard() {
   setVal('infra-webservers', metrics.webServers || '—');
   setVal('infra-sites', metrics.sitesCount || '—');
   setVal('infra-nginx', metrics.nginxRPS ? parseFloat(metrics.nginxRPS).toFixed(2) : '—');
-  setVal('infra-bw-sent', metrics.bandwidthSent ? `${parseFloat(metrics.bandwidthSent).toFixed(1)} <span style="font-size:0.75rem;color:var(--color-text-muted);font-weight:400">MB/s ↑</span>` : '—', true);
-  setVal('infra-bw-recv', metrics.bandwidthRecv ? `${parseFloat(metrics.bandwidthRecv).toFixed(1)} MB/s ↓` : '');
+  // Bandwidth is in bytes/s → convert to MB/s
+  const bwSent = metrics.bandwidthSent ? parseFloat(metrics.bandwidthSent) / (1024 * 1024) : 0;
+  const bwRecv = metrics.bandwidthRecv ? parseFloat(metrics.bandwidthRecv) / (1024 * 1024) : 0;
+  setVal('infra-bw-sent', metrics.bandwidthSent ? `${bwSent.toFixed(1)} <span style="font-size:0.75rem;color:var(--color-text-muted);font-weight:400">MB/s ↑</span>` : '—', true);
+  setVal('infra-bw-recv', metrics.bandwidthRecv ? `${bwRecv.toFixed(1)} MB/s ↓` : '');
 
-  setVal('infra-storage', metrics.objectStorage ? `${parseFloat(metrics.objectStorage).toFixed(1)} TB` : '—');
+  // Object storage is in bytes → convert to TB
+  const objStorageBytes = metrics.objectStorage ? parseFloat(metrics.objectStorage) : 0;
+  const objStorageTB = objStorageBytes / (1024 * 1024 * 1024 * 1024);
+  setVal('infra-storage', metrics.objectStorage ? `${objStorageTB.toFixed(1)} TB` : '—');
   setVal('infra-objects', metrics.totalObjects ? `${formatNumber(parseInt(metrics.totalObjects), 0)} objects` : '');
   setVal('infra-buckets', metrics.buckets || '—');
   setVal('infra-disk', metrics.totalDisk ? formatMemory(parseFloat(metrics.totalDisk)) : '—');

@@ -12,12 +12,14 @@ class ManyAPI {
   }
 
   async fetch(endpoint) {
+    const url = `${this.baseUrl}${endpoint}`;
+    const proxy = CONFIG.corsProxy || '';
     try {
-      const response = await fetch(`${this.baseUrl}${endpoint}`);
+      const response = await fetch(`${proxy}${encodeURIComponent(url)}`);
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       return await response.json();
     } catch (error) {
-      console.error(`[ManyAPI] ${endpoint}:`, error);
+      console.error(`[ManyAPI] ${endpoint}:`, error.message);
       return null;
     }
   }
@@ -44,16 +46,16 @@ class ManyAPI {
   // ── Blocks ──────────────────────────────────────────────────
   async getBlocks(page = 1, limit = 8) {
     const data = await this.fetch(this.endpoints.blocks(this.nid, page, limit));
-    if (!Array.isArray(data)) return { items: [], total: 0 };
+    const items = Array.isArray(data) ? data : (data?.items || []);
     return {
-      items: data.map(b => ({
+      items: items.map(b => ({
         height: b.height,
-        hash: b.hash,
+        hash: b.blockHash || b.hash || '',
         appHash: b.appHash || '',
-        txCount: b.transactionCount || 0,
+        txCount: b.txCount ?? b.transactionCount ?? 0,
         time: b.dateTime,
       })),
-      total: data.length,
+      total: items.length,
     };
   }
 
@@ -73,10 +75,10 @@ class ManyAPI {
   // ── Transactions ────────────────────────────────────────────
   async getTransactions(page = 1, limit = 8) {
     const data = await this.fetch(this.endpoints.transactions(this.nid, page, limit));
-    if (!Array.isArray(data)) return { items: [], total: 0 };
+    const items = Array.isArray(data) ? data : (data?.items || []);
     return {
-      items: data.map(tx => this._parseTx(tx)),
-      total: data.length,
+      items: items.map(tx => this._parseTx(tx)),
+      total: items.length,
     };
   }
 
@@ -91,10 +93,11 @@ class ManyAPI {
       hash: tx.hash,
       method: tx.method || tx.request?.method || 'unknown',
       blockHeight: tx.blockHeight || tx.block_height,
-      sender: tx.sender || tx.request?.from || '',
+      sender: tx.argument?.from || tx.sender || tx.request?.from || '',
       time: tx.dateTime,
       argument: tx.argument || tx.request?.data || null,
-      response: tx.response || null,
+      response: tx.result || tx.response || null,
+      error: tx.error || null,
     };
   }
 
@@ -122,19 +125,19 @@ class ManyAPI {
   // ── Tokens ──────────────────────────────────────────────────
   async getTokens(page = 1, limit = 50) {
     const data = await this.fetch(this.endpoints.tokens(this.nid, page, limit));
-    if (!Array.isArray(data)) return { items: [], total: 0 };
+    const items = Array.isArray(data) ? data : (data?.items || []);
     return {
-      items: data.map(t => ({
+      items: items.map(t => ({
         id: t.id,
         address: t.address,
         name: t.name || t.summary?.name || '',
         symbol: t.symbol || t.summary?.symbol || '',
-        precision: t.summary?.precision || 0,
-        totalSupply: t.summary?.totalSupply || '0',
-        circulatingSupply: t.summary?.circulatingSupply || '0',
-        owner: t.summary?.owner || '',
+        precision: t.precision || t.summary?.precision || 0,
+        totalSupply: t.totalSupply || t.summary?.totalSupply || '0',
+        circulatingSupply: t.circulatingSupply || t.summary?.circulatingSupply || '0',
+        owner: t.owner || t.summary?.owner || '',
       })),
-      total: data.length,
+      total: items.length,
     };
   }
 

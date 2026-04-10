@@ -94,6 +94,14 @@ export const CONFIG = {
     powerMfxRate: 3.79,
   },
 
+  // ── CORS Proxy ─────────────────────────────────────────────
+  // The Talib and Cosmos APIs do not set CORS headers, so browser
+  // fetch from a different origin will fail. Use a CORS proxy in
+  // development or configure the server to add headers in production.
+  // Set to empty string '' to disable the proxy (e.g., when served
+  // from the same origin or when a reverse proxy handles CORS).
+  corsProxy: 'https://corsproxy.io/?',
+
   // ── Refresh intervals ──────────────────────────────────────
   refreshInterval: 30000,
   metricsRefreshInterval: 60000,

@@ -11,12 +11,14 @@ class MetricsAPI {
   }
 
   async fetch(endpoint) {
+    const url = `${this.baseUrl}${endpoint}`;
+    const proxy = CONFIG.corsProxy || '';
     try {
-      const response = await fetch(`${this.baseUrl}${endpoint}`);
+      const response = await fetch(`${proxy}${encodeURIComponent(url)}`);
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       return await response.json();
     } catch (error) {
-      console.error(`[MetricsAPI] ${endpoint}:`, error);
+      console.error(`[MetricsAPI] ${endpoint}:`, error.message);
       return null;
     }
   }
@@ -26,9 +28,12 @@ class MetricsAPI {
    * @returns {string|null} The current metric value as a string, or null on error
    */
   async getCurrent(metricName) {
-    const data = await this.fetch(CONFIG.many.metrics.current(metricName));
-    if (!data) return null;
-    return data.data || data.value || String(data);
+    const resp = await this.fetch(CONFIG.many.metrics.current(metricName));
+    if (!resp) return null;
+    // API returns { id, timestamp, data: "value" }
+    if (resp.data !== undefined) return String(resp.data);
+    if (resp.value !== undefined) return String(resp.value);
+    return null;
   }
 
   /**

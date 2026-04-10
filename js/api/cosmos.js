@@ -13,12 +13,14 @@ class CosmosAPI {
   }
 
   async fetch(endpoint) {
+    const url = `${this.baseUrl}${endpoint}`;
+    const proxy = CONFIG.corsProxy || '';
     try {
-      const response = await fetch(`${this.baseUrl}${endpoint}`);
+      const response = await fetch(`${proxy}${encodeURIComponent(url)}`);
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       return await response.json();
     } catch (error) {
-      console.error(`[CosmosAPI] ${endpoint}:`, error);
+      console.error(`[CosmosAPI] ${endpoint}:`, error.message);
       return null;
     }
   }
